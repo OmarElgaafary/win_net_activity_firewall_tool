@@ -9,6 +9,8 @@
 #define MALLOC(x) HeapAlloc(GetProcessHeap(), 0, (x))
 #define FREE(x) HeapFree(GetProcessHeap(), 0, (x))
 
+// docs : https://learn.microsoft.com/en-us/windows/win32/api/iphlpapi/nf-iphlpapi-gettcptable
+
 typedef enum {
 	PROTO_TCP,
 	PROTO_UDP,
@@ -108,10 +110,9 @@ DWORD getTransportTables(int flags, NetworkTables* refTable) {
 	return NO_ERROR;
 }
 
-
-
-
 int main() {
+	// TODO : Network
+	// Domain Name, Ports, Application Layer Protocol, Conenction status and timestamp
 	NetworkTables tables;
 	DWORD status = getTransportTables(PROTO_BOTH, &tables);
 
