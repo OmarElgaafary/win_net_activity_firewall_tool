@@ -15,8 +15,14 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="win_process_data.c" />
-    <ClCompile Include="..\win_get_network_tables.c" />
-    <ClCompile Include="win_get_exec_path_from_pid.c" />
+    <ClCompile Include="win_get_exec_path_from_pid.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="win_process_data.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="..\win_get_network_tables.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>
