@@ -24,5 +24,8 @@
     <ClCompile Include="win_get_network_tables.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="win_network_data.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

@@ -92,7 +92,7 @@ DWORD getTransportTables(int flags, NetworkTables* refTable) {
 
 			// Now dwSize contains current size allocate heap memory to dest udpTable
 			refTable->pUdpTable = (PMIB_UDPTABLE_OWNER_PID)MALLOC(dwSize);
-			if (refTable->pTcpTable == NULL) {
+			if (refTable->pUdpTable == NULL) {
 				printf("error(getTransportTables): out of memory while allocating heap memory for udp table\n");
 				return ERROR_OUTOFMEMORY;
 			}
