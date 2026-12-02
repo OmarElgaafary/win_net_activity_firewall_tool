@@ -137,8 +137,11 @@ int main() {
 			ipAddr.S_un.S_addr = row.dwRemoteAddr;
 			inet_ntop(AF_INET, &ipAddr, remoteIp, sizeof(remoteIp));
 
-			printf("TCP | Local: %-15s | Remote: %-15s | PID: %lu\n",
-				localIp, remoteIp, row.dwOwningPid);
+			u_short localPort = ntohs((u_short)row.dwLocalPort);
+			u_short remotePort = ntohs((u_short)row.dwRemotePort);
+
+			printf("TCP | Local: %-15s:%-5u | Remote: %-15s:%-5u | PID: %lu\n",
+				localIp, localPort, remoteIp, remotePort, row.dwOwningPid);
 		}
 	}
 
@@ -151,8 +154,10 @@ int main() {
 			ipAddr.S_un.S_addr = row.dwLocalAddr;
 			inet_ntop(AF_INET, &ipAddr, localIp, sizeof(localIp));
 
-			printf("UDP | Local: %-15s | Remote: %-15s | PID: %lu\n",
-				localIp, "N/A", row.dwOwningPid);
+			u_short localPort = ntohs((u_short)row.dwLocalPort);
+
+			printf("UDP | Local: %-15s:%-5u | Remote: %-21s | PID: %lu\n",
+				localIp, localPort, "N/A", row.dwOwningPid);
 		}
 	}
 
