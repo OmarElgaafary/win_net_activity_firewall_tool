@@ -21,7 +21,7 @@
     <ClCompile Include="win_process_data.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\win_get_network_tables.c">
+    <ClCompile Include="win_get_network_tables.c">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

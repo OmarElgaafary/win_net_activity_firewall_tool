@@ -3,9 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Folder Name="/Solution Items/">
-    <File Path="gettcp.cpp" />
-    <File Path="low_level_engineer_test/main.c" />
-  </Folder>
-  <Project Path="low_level_engineer_test/low_level_engineer_test.vcxproj" Id="e251d977-0c26-4a9c-a55f-8543e6c8f530" />
+  <Project Path="src/low_level_engineer_test.vcxproj" Id="e251d977-0c26-4a9c-a55f-8543e6c8f530" />
 </Solution>

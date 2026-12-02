@@ -24,7 +24,7 @@
     <ProjectGuid>{e251d977-0c26-4a9c-a55f-8543e6c8f530}</ProjectGuid>
     <RootNamespace>lowlevelengineertest</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
-    <ProjectName>src</ProjectName>
+    <ProjectName>low_level_engineer_test</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
@@ -140,7 +140,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\win_get_network_tables.c" />
+    <ClCompile Include="win_get_network_tables.c" />
     <ClCompile Include="win_get_exec_path_from_pid.c" />
     <ClCompile Include="win_process_data.c" />
   </ItemGroup>
