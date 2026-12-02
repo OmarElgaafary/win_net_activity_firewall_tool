@@ -1,0 +1,11 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/Solution Items/">
+    <File Path="gettcp.cpp" />
+    <File Path="low_level_engineer_test/main.c" />
+  </Folder>
+  <Project Path="low_level_engineer_test/low_level_engineer_test.vcxproj" />
+</Solution>
