@@ -15,6 +15,24 @@ typedef enum {
 	PROTO_BOTH
 } ProtocolFlags;
 
+// Finds IP's PTR record and returns the domain name. If not found, returns "N/A". Skips
+void getDomainFromIp(DWORD ipAddrNetOrder, char* outHost, size_t outSize) {
+	// Skip 0.0.0.0 (LISTEN sockets) and 127.0.0.1 (loopback)
+	if (ipAddrNetOrder == 0 || ipAddrNetOrder == htonl(INADDR_LOOPBACK)) {
+		snprintf(outHost, outSize, "N/A");
+		return;
+	}
+
+	struct sockaddr_in sa = { 0 };
+	sa.sin_family = AF_INET;
+	sa.sin_addr.S_un.S_addr = ipAddrNetOrder;
+
+	if (getnameinfo((struct sockaddr*)&sa, sizeof(sa),
+		outHost, (DWORD)outSize, NULL, 0, NI_NAMEREQD) != 0) {
+		snprintf(outHost, outSize, "N/A");
+	}
+}
+
 typedef struct {
 	PMIB_TCPTABLE_OWNER_MODULE pTcpTable;
 	PMIB_UDPTABLE_OWNER_MODULE pUdpTable;
@@ -127,6 +145,12 @@ DWORD getTransportTables(int flags, NetworkTables* refTable) {
 }
 
 int main() {
+	WSADATA wsaData;
+	if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) {
+		printf("WSAStartup failed.\n");
+		return 1;
+	}
+
 	NetworkTables tables;
 	DWORD status = getTransportTables(PROTO_BOTH, &tables);
 
@@ -137,10 +161,11 @@ int main() {
 
 	char localIp[INET_ADDRSTRLEN];
 	char remoteIp[INET_ADDRSTRLEN];
+	char remoteDomain[NI_MAXHOST];
 	char timeStr[32];
 	struct in_addr ipAddr;
 
-	// 1. Print TCP rows
+	// 1. Print TCP rows with Remote Domain
 	if (tables.pTcpTable != NULL) {
 		printf("=== TCP Connections (%lu) ===\n", tables.pTcpTable->dwNumEntries);
 		for (DWORD i = 0; i < tables.pTcpTable->dwNumEntries; i++) {
@@ -156,14 +181,15 @@ int main() {
 			u_short remotePort = ntohs((u_short)row.dwRemotePort);
 
 			formatTimestamp(row.liCreateTimestamp, timeStr, sizeof(timeStr));
+			getDomainFromIp(row.dwRemoteAddr, remoteDomain, sizeof(remoteDomain));
 
-			printf("TCP | Local: %-15s:%-5u | Remote: %-15s:%-5u | State: %-11s | PID: %-6lu | Created: %s\n",
+			printf("TCP | Local: %-15s:%-5u | Remote: %-15s:%-5u | State: %-11s | PID: %-6lu | Created: %s | Domain: %s\n",
 				localIp, localPort, remoteIp, remotePort,
-				getTcpStateString(row.dwState), row.dwOwningPid, timeStr);
+				getTcpStateString(row.dwState), row.dwOwningPid, timeStr, remoteDomain);
 		}
 	}
 
-	// 2. Print UDP rows
+	// 2. Print UDP rows (no remote IP to resolve)
 	if (tables.pUdpTable != NULL) {
 		printf("\n=== UDP Endpoints (%lu) ===\n", tables.pUdpTable->dwNumEntries);
 		for (DWORD i = 0; i < tables.pUdpTable->dwNumEntries; i++) {
@@ -173,14 +199,14 @@ int main() {
 			inet_ntop(AF_INET, &ipAddr, localIp, sizeof(localIp));
 
 			u_short localPort = ntohs((u_short)row.dwLocalPort);
-
 			formatTimestamp(row.liCreateTimestamp, timeStr, sizeof(timeStr));
 
-			printf("UDP | Local: %-15s:%-5u | Remote: %-21s | State: %-11s | PID: %-6lu | Created: %s\n",
+			printf("UDP | Local: %-15s:%-5u | Remote: %-21s | State: %-11s | PID: %-6lu | Created: %s | Domain: N/A\n",
 				localIp, localPort, "N/A", "N/A", row.dwOwningPid, timeStr);
 		}
 	}
 
 	FreeNetworkTables(&tables);
+	WSACleanup();
 	return 0;
 }
