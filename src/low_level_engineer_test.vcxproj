@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -78,11 +78,17 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\third_party\WinDivert\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(ProjectDir)..\third_party\WinDivert\x86;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
+    <PostBuildEvent>
+      <Command>if not exist "$(OutDir)WinDivert.dll" if exist "$(ProjectDir)..\third_party\WinDivert\x86\WinDivert.dll" copy /Y "$(ProjectDir)..\third_party\WinDivert\x86\WinDivert.dll" "$(OutDir)"
+if not exist "$(OutDir)WinDivert32.sys" if exist "$(ProjectDir)..\third_party\WinDivert\x86\WinDivert32.sys" copy /Y "$(ProjectDir)..\third_party\WinDivert\x86\WinDivert32.sys" "$(OutDir)"</Command>
+    </PostBuildEvent>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
@@ -96,11 +102,17 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\third_party\WinDivert\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(ProjectDir)..\third_party\WinDivert\x86;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
+    <PostBuildEvent>
+      <Command>if not exist "$(OutDir)WinDivert.dll" if exist "$(ProjectDir)..\third_party\WinDivert\x86\WinDivert.dll" copy /Y "$(ProjectDir)..\third_party\WinDivert\x86\WinDivert.dll" "$(OutDir)"
+if not exist "$(OutDir)WinDivert32.sys" if exist "$(ProjectDir)..\third_party\WinDivert\x86\WinDivert32.sys" copy /Y "$(ProjectDir)..\third_party\WinDivert\x86\WinDivert32.sys" "$(OutDir)"</Command>
+    </PostBuildEvent>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
@@ -112,11 +124,17 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\third_party\WinDivert\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(ProjectDir)..\third_party\WinDivert\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
+    <PostBuildEvent>
+      <Command>if not exist "$(OutDir)WinDivert.dll" if exist "$(ProjectDir)..\third_party\WinDivert\x64\WinDivert.dll" copy /Y "$(ProjectDir)..\third_party\WinDivert\x64\WinDivert.dll" "$(OutDir)"
+if not exist "$(OutDir)WinDivert64.sys" if exist "$(ProjectDir)..\third_party\WinDivert\x64\WinDivert64.sys" copy /Y "$(ProjectDir)..\third_party\WinDivert\x64\WinDivert64.sys" "$(OutDir)"</Command>
+    </PostBuildEvent>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
@@ -130,11 +148,17 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\third_party\WinDivert\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(ProjectDir)..\third_party\WinDivert\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
+    <PostBuildEvent>
+      <Command>if not exist "$(OutDir)WinDivert.dll" if exist "$(ProjectDir)..\third_party\WinDivert\x64\WinDivert.dll" copy /Y "$(ProjectDir)..\third_party\WinDivert\x64\WinDivert.dll" "$(OutDir)"
+if not exist "$(OutDir)WinDivert64.sys" if exist "$(ProjectDir)..\third_party\WinDivert\x64\WinDivert64.sys" copy /Y "$(ProjectDir)..\third_party\WinDivert\x64\WinDivert64.sys" "$(OutDir)"</Command>
+    </PostBuildEvent>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
@@ -142,8 +166,17 @@
   <ItemGroup>
     <ClCompile Include="win_get_network_tables.c" />
     <ClCompile Include="win_get_exec_path_from_pid.c" />
-    <ClCompile Include="win_network_data.c" />
     <ClCompile Include="win_process_data.c" />
+    <ClCompile Include="win_app_proto_detect.c" />
+    <ClCompile Include="win_tls_reassembly.c" />
+    <ClCompile Include="win_flow_cache.c" />
+    <ClCompile Include="win_packet_sniffer.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="win_app_proto_detect.h" />
+    <ClInclude Include="win_tls_reassembly.h" />
+    <ClInclude Include="win_flow_cache.h" />
+    <ClInclude Include="win_packet_sniffer.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

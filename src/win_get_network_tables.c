@@ -2,6 +2,8 @@
 #include <ws2tcpip.h>
 #include <iphlpapi.h>
 #include <stdio.h>
+#include "win_flow_cache.h"
+#include "win_packet_sniffer.h"
 
 #pragma comment(lib, "iphlpapi.lib")
 #pragma comment(lib, "ws2_32.lib")
@@ -151,11 +153,19 @@ int main() {
 		return 1;
 	}
 
+	flowCacheInit();
+	HANDLE hSniffer = snifferStart();
+
+	printf("Sniffing traffic for 5 seconds to capture TLS/QUIC handshakes...\n");
+	Sleep(5000);
+
 	NetworkTables tables;
 	DWORD status = getTransportTables(PROTO_BOTH, &tables);
 
 	if (status != NO_ERROR) {
 		printf("Failed to get transport tables. Error code: %lu\n", status);
+		snifferStop(hSniffer);
+		flowCacheDestroy();
 		return 1;
 	}
 
@@ -163,11 +173,13 @@ int main() {
 	char remoteIp[INET_ADDRSTRLEN];
 	char remoteDomain[NI_MAXHOST];
 	char timeStr[32];
+	char appProto[APP_PROTO_MAX];
+	char sni[SNI_MAX];
 	struct in_addr ipAddr;
 
 	// 1. Print TCP rows with Remote Domain
 	if (tables.pTcpTable != NULL) {
-		printf("=== TCP Connections (%lu) ===\n", tables.pTcpTable->dwNumEntries);
+		printf("\n=== TCP Connections (%lu) ===\n", tables.pTcpTable->dwNumEntries);
 		for (DWORD i = 0; i < tables.pTcpTable->dwNumEntries; i++) {
 			MIB_TCPROW_OWNER_MODULE row = tables.pTcpTable->table[i];
 
@@ -181,10 +193,16 @@ int main() {
 			u_short remotePort = ntohs((u_short)row.dwRemotePort);
 
 			formatTimestamp(row.liCreateTimestamp, timeStr, sizeof(timeStr));
-			getDomainFromIp(row.dwRemoteAddr, remoteDomain, sizeof(remoteDomain));
+			lookupFlowProto(0, row.dwLocalAddr, localPort, row.dwRemoteAddr, remotePort,
+				appProto, sizeof(appProto), sni, sizeof(sni));
+			if (sni[0] != '\0') {
+				snprintf(remoteDomain, sizeof(remoteDomain), "%s", sni);
+			} else {
+				getDomainFromIp(row.dwRemoteAddr, remoteDomain, sizeof(remoteDomain));
+			}
 
-			printf("TCP | Local: %-15s:%-5u | Remote: %-15s:%-5u | State: %-11s | PID: %-6lu | Created: %s | Domain: %s\n",
-				localIp, localPort, remoteIp, remotePort,
+			printf("TCP | App: %-11s | Local: %-15s:%-5u | Remote: %-15s:%-5u | State: %-11s | PID: %-6lu | Created: %s | Domain: %s\n",
+				appProto, localIp, localPort, remoteIp, remotePort,
 				getTcpStateString(row.dwState), row.dwOwningPid, timeStr, remoteDomain);
 		}
 	}
@@ -200,13 +218,17 @@ int main() {
 
 			u_short localPort = ntohs((u_short)row.dwLocalPort);
 			formatTimestamp(row.liCreateTimestamp, timeStr, sizeof(timeStr));
+			lookupFlowProto(1, row.dwLocalAddr, localPort, 0, 0,
+				appProto, sizeof(appProto), sni, sizeof(sni));
 
-			printf("UDP | Local: %-15s:%-5u | Remote: %-21s | State: %-11s | PID: %-6lu | Created: %s | Domain: N/A\n",
-				localIp, localPort, "N/A", "N/A", row.dwOwningPid, timeStr);
+			printf("UDP | App: %-11s | Local: %-15s:%-5u | Remote: %-21s | State: %-11s | PID: %-6lu | Created: %s | Domain: N/A\n",
+				appProto, localIp, localPort, "N/A", "N/A", row.dwOwningPid, timeStr);
 		}
 	}
 
 	FreeNetworkTables(&tables);
+	snifferStop(hSniffer);
+	flowCacheDestroy();
 	WSACleanup();
 	return 0;
 }

@@ -24,8 +24,29 @@
     <ClCompile Include="win_get_network_tables.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="win_network_data.c">
+    <ClCompile Include="win_app_proto_detect.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="win_tls_reassembly.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="win_flow_cache.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="win_packet_sniffer.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClInclude Include="win_app_proto_detect.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="win_tls_reassembly.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="win_flow_cache.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="win_packet_sniffer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
