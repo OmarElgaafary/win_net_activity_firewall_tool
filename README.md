@@ -30,15 +30,11 @@ msbuild src\low_level_engineer_test.vcxproj /p:Configuration=Release /p:Platform
 # Option 2: Direct cl.exe (from x64 Native Tools Command Prompt)
 cl /O2 /W3 src\cli_main.c /Fe:nettool.exe
 ```
-*(Or open `low_level_engineer_test.slnx` in Visual Studio and build `Release | x64`.)*
-
 **Run**
 ```powershell
 .\src\x64\Release\low_level_engineer_test.exe          # Interactive menu
 .\src\x64\Release\low_level_engineer_test.exe monitor  # Mode A: Live monitor
 ```
-
-- **Mode A keys:** `[Up/Down/PgUp/PgDn/Home/End]` Scroll · `[T]` TCP/UDP/BOTH · `[E]` ESTABLISHED-only · `[P]` Pause · `[Q]` Quit
 
 ---
 
