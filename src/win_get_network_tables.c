@@ -27,8 +27,22 @@ void getDomainFromIp(DWORD ipAddrNetOrder, char* outHost, size_t outSize) {
 	sa.sin_family = AF_INET;
 	sa.sin_addr.S_un.S_addr = ipAddrNetOrder;
 
-	if (getnameinfo((struct sockaddr*)&sa, sizeof(sa),
-		outHost, (DWORD)outSize, NULL, 0, NI_NAMEREQD) != 0) {
+	if (getnameinfo((struct sockaddr*)&sa, sizeof(sa), outHost, (DWORD)outSize, NULL, 0, NI_NAMEREQD) != 0) {
+		snprintf(outHost, outSize, "N/A");
+	}
+}
+
+void getDomainFromIp6(const UCHAR ip6Addr[16], char* outHost, size_t outSize) {
+	struct sockaddr_in6 sa = { 0 };
+	sa.sin6_family = AF_INET6;
+	memcpy(sa.sin6_addr.u.Byte, ip6Addr, 16);
+
+	if (IN6_IS_ADDR_UNSPECIFIED(&sa.sin6_addr) || IN6_IS_ADDR_LOOPBACK(&sa.sin6_addr)) {
+		snprintf(outHost, outSize, "N/A");
+		return;
+	}
+
+	if (getnameinfo((struct sockaddr*)&sa, sizeof(sa), outHost, (DWORD)outSize, NULL, 0, NI_NAMEREQD) != 0) {
 		snprintf(outHost, outSize, "N/A");
 	}
 }
@@ -36,6 +50,8 @@ void getDomainFromIp(DWORD ipAddrNetOrder, char* outHost, size_t outSize) {
 typedef struct {
 	PMIB_TCPTABLE_OWNER_MODULE pTcpTable;
 	PMIB_UDPTABLE_OWNER_MODULE pUdpTable;
+	PMIB_TCP6TABLE_OWNER_MODULE pTcp6Table;
+	PMIB_UDP6TABLE_OWNER_MODULE pUdp6Table;
 } NetworkTables;
 
 void FreeNetworkTables(NetworkTables* tables) {
@@ -46,6 +62,14 @@ void FreeNetworkTables(NetworkTables* tables) {
 	if (tables->pUdpTable != NULL) {
 		FREE(tables->pUdpTable);
 		tables->pUdpTable = NULL;
+	}
+	if (tables->pTcp6Table != NULL) {
+		FREE(tables->pTcp6Table);
+		tables->pTcp6Table = NULL;
+	}
+	if (tables->pUdp6Table != NULL) {
+		FREE(tables->pUdp6Table);
+		tables->pUdp6Table = NULL;
 	}
 }
 
@@ -81,14 +105,14 @@ void formatTimestamp(LARGE_INTEGER liCreateTimestamp, char* outBuf, size_t bufSi
 	FileTimeToSystemTime(&ft, &stUtc);
 	SystemTimeToTzSpecificLocalTime(NULL, &stUtc, &stLocal);
 
-	snprintf(outBuf, bufSize, "%04d-%02d-%02d %02d:%02d:%02d",
-		stLocal.wYear, stLocal.wMonth, stLocal.wDay,
-		stLocal.wHour, stLocal.wMinute, stLocal.wSecond);
+	snprintf(outBuf, bufSize, "%04d-%02d-%02d %02d:%02d:%02d", stLocal.wYear, stLocal.wMonth, stLocal.wDay, stLocal.wHour, stLocal.wMinute, stLocal.wSecond);
 }
 
 DWORD getTransportTables(int flags, NetworkTables* refTable) {
 	refTable->pTcpTable = NULL;
 	refTable->pUdpTable = NULL;
+	refTable->pTcp6Table = NULL;
+	refTable->pUdp6Table = NULL;
 
 	DWORD dwSize = 0;
 	DWORD dwRetVal = 0;
@@ -115,6 +139,30 @@ DWORD getTransportTables(int flags, NetworkTables* refTable) {
 			FreeNetworkTables(refTable);
 			return dwRetVal;
 		}
+
+		// IPv6 TCP table
+		dwSize = 0;
+		dwRetVal = GetExtendedTcpTable(NULL, &dwSize, TRUE, AF_INET6, TCP_TABLE_OWNER_MODULE_ALL, 0);
+
+		while (dwRetVal == ERROR_INSUFFICIENT_BUFFER) {
+			if (refTable->pTcp6Table != NULL)
+				FREE(refTable->pTcp6Table);
+
+			refTable->pTcp6Table = (PMIB_TCP6TABLE_OWNER_MODULE)MALLOC(dwSize);
+			if (refTable->pTcp6Table == NULL) {
+				FreeNetworkTables(refTable);
+				return ERROR_OUTOFMEMORY;
+			}
+
+			dwRetVal = GetExtendedTcpTable(refTable->pTcp6Table, &dwSize, TRUE, AF_INET6, TCP_TABLE_OWNER_MODULE_ALL, 0);
+		}
+
+		if (dwRetVal != NO_ERROR && dwRetVal != ERROR_NOT_SUPPORTED) {
+			if (refTable->pTcp6Table != NULL) {
+				FREE(refTable->pTcp6Table);
+				refTable->pTcp6Table = NULL;
+			}
+		}
 	}
 
 	if (flags == PROTO_UDP || flags == PROTO_BOTH) {
@@ -128,6 +176,7 @@ DWORD getTransportTables(int flags, NetworkTables* refTable) {
 			refTable->pUdpTable = (PMIB_UDPTABLE_OWNER_MODULE)MALLOC(dwSize);
 			if (refTable->pUdpTable == NULL) {
 				printf("error(getTransportTables): out of memory while allocating heap memory for udp table\n");
+				FreeNetworkTables(refTable);
 				return ERROR_OUTOFMEMORY;
 			}
 
@@ -139,74 +188,31 @@ DWORD getTransportTables(int flags, NetworkTables* refTable) {
 			FreeNetworkTables(refTable);
 			return dwRetVal;
 		}
+
+		// IPv6 UDP table
+		dwSize = 0;
+		dwRetVal = GetExtendedUdpTable(NULL, &dwSize, TRUE, AF_INET6, UDP_TABLE_OWNER_MODULE, 0);
+
+		while (dwRetVal == ERROR_INSUFFICIENT_BUFFER) {
+			if (refTable->pUdp6Table != NULL)
+				FREE(refTable->pUdp6Table);
+
+			refTable->pUdp6Table = (PMIB_UDP6TABLE_OWNER_MODULE)MALLOC(dwSize);
+			if (refTable->pUdp6Table == NULL) {
+				FreeNetworkTables(refTable);
+				return ERROR_OUTOFMEMORY;
+			}
+
+			dwRetVal = GetExtendedUdpTable(refTable->pUdp6Table, &dwSize, TRUE, AF_INET6, UDP_TABLE_OWNER_MODULE, 0);
+		}
+
+		if (dwRetVal != NO_ERROR && dwRetVal != ERROR_NOT_SUPPORTED) {
+			if (refTable->pUdp6Table != NULL) {
+				FREE(refTable->pUdp6Table);
+				refTable->pUdp6Table = NULL;
+			}
+		}
 	}
 
 	return NO_ERROR;
-}
-
-int main() {
-	WSADATA wsaData;
-	if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) {
-		printf("WSAStartup failed.\n");
-		return 1;
-	}
-
-	NetworkTables tables;
-	DWORD status = getTransportTables(PROTO_BOTH, &tables);
-
-	if (status != NO_ERROR) {
-		printf("Failed to get transport tables. Error code: %lu\n", status);
-		return 1;
-	}
-
-	char localIp[INET_ADDRSTRLEN];
-	char remoteIp[INET_ADDRSTRLEN];
-	char remoteDomain[NI_MAXHOST];
-	char timeStr[32];
-	struct in_addr ipAddr;
-
-	// 1. Print TCP rows with Remote Domain
-	if (tables.pTcpTable != NULL) {
-		printf("=== TCP Connections (%lu) ===\n", tables.pTcpTable->dwNumEntries);
-		for (DWORD i = 0; i < tables.pTcpTable->dwNumEntries; i++) {
-			MIB_TCPROW_OWNER_MODULE row = tables.pTcpTable->table[i];
-
-			ipAddr.S_un.S_addr = row.dwLocalAddr;
-			inet_ntop(AF_INET, &ipAddr, localIp, sizeof(localIp));
-
-			ipAddr.S_un.S_addr = row.dwRemoteAddr;
-			inet_ntop(AF_INET, &ipAddr, remoteIp, sizeof(remoteIp));
-
-			u_short localPort = ntohs((u_short)row.dwLocalPort);
-			u_short remotePort = ntohs((u_short)row.dwRemotePort);
-
-			formatTimestamp(row.liCreateTimestamp, timeStr, sizeof(timeStr));
-			getDomainFromIp(row.dwRemoteAddr, remoteDomain, sizeof(remoteDomain));
-
-			printf("TCP | Local: %-15s:%-5u | Remote: %-15s:%-5u | State: %-11s | PID: %-6lu | Created: %s | Domain: %s\n",
-				localIp, localPort, remoteIp, remotePort,
-				getTcpStateString(row.dwState), row.dwOwningPid, timeStr, remoteDomain);
-		}
-	}
-
-	// 2. Print UDP rows (no remote IP to resolve)
-	if (tables.pUdpTable != NULL) {
-		printf("\n=== UDP Endpoints (%lu) ===\n", tables.pUdpTable->dwNumEntries);
-		for (DWORD i = 0; i < tables.pUdpTable->dwNumEntries; i++) {
-			MIB_UDPROW_OWNER_MODULE row = tables.pUdpTable->table[i];
-
-			ipAddr.S_un.S_addr = row.dwLocalAddr;
-			inet_ntop(AF_INET, &ipAddr, localIp, sizeof(localIp));
-
-			u_short localPort = ntohs((u_short)row.dwLocalPort);
-			formatTimestamp(row.liCreateTimestamp, timeStr, sizeof(timeStr));
-
-			printf("UDP | Local: %-15s:%-5u | Remote: %-21s | State: %-11s | PID: %-6lu | Created: %s | Domain: N/A\n",
-				localIp, localPort, "N/A", "N/A", row.dwOwningPid, timeStr);
-		}
-	}
-
-	FreeNetworkTables(&tables);
-	WSACleanup();
-	return 0;
 }

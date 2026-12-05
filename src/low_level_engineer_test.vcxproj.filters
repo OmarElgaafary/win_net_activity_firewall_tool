@@ -15,6 +15,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="cli_main.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="win_get_exec_path_from_pid.c">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -22,9 +25,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="win_get_network_tables.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="win_network_data.c">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

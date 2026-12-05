@@ -4,29 +4,18 @@
 // docs : https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-openprocess
 
 int getExecutablePathFromPID(DWORD pid, wchar_t* out_path, DWORD MAX_CHARS) {
-	if (!out_path || MAX_CHARS == 0) {
-		printf("Invalid output path buffer provided.\n");
+	if (!out_path || MAX_CHARS == 0)
 		return 1;
-	}
 
-	/*
-	HANDLE OpenProcess(
-	  [in] DWORD dwDesiredAccess,
-	  [in] BOOL  bInheritHandle,
-	  [in] DWORD dwProcessId
-	);
-	*/
+	out_path[0] = L'\0';
 
 	HANDLE hProcess = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
-
-	if (!hProcess) {
-		printf("Failed to open process with PID %lu. Error code: %lu\n", pid, GetLastError());
+	if (!hProcess)
 		return 1;
-	}
 
 	DWORD size = MAX_CHARS;
 	BOOL success = QueryFullProcessImageNameW(hProcess, 0, out_path, &size);
 	CloseHandle(hProcess);
 
-	return 0;
+	return success ? 0 : 1;
 }

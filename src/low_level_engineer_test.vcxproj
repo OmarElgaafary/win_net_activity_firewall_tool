@@ -140,10 +140,16 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="win_get_network_tables.c" />
-    <ClCompile Include="win_get_exec_path_from_pid.c" />
-    <ClCompile Include="win_network_data.c" />
-    <ClCompile Include="win_process_data.c" />
+    <ClCompile Include="cli_main.c" />
+    <ClCompile Include="win_get_network_tables.c">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="win_get_exec_path_from_pid.c">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="win_process_data.c">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
