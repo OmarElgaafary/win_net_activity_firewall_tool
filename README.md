@@ -5,6 +5,8 @@ A minimal **Windows OS** CLI application written in the **C programming language
 - **Mode A — Network Monitoring**: Live, continuously updating view of active TCP/UDP connections, PIDs, process names, and remote hostnames.
 - **Mode B — Network Firewall**: *Not implemented yet.*
 
+![Mode A — Real-Time Network Monitor](docs/monitor_preview.jpg)
+
 ---
 
 ## Source Files
