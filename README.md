@@ -60,8 +60,6 @@ No third-party libraries or external drivers are linked. The binary uses only na
 ## Key Technical Decisions & Challenges
 
 - **Non-Blocking Live Monitor:** Reverse DNS (`getnameinfo`) can stall for seconds on IPs without PTR records, so Mode A runs lookups on a background thread with IP and PID caches to keep refreshes smooth at 1 second.
-- **Flicker-Free Diff Rendering & Scrolling:** Builds the entire viewport into a single in-memory frame buffer, compares it against the previous frame, and writes to the console (`WriteConsoleA`) in one call **only when content changes**, with keyboard scrolling (`Up`/`Down`/`PgUp`/`PgDn`/`Home`/`End`) through all connections.
-
 ---
 
 ## Known Limitations
